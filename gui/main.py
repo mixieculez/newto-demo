@@ -55,11 +55,15 @@ class TodoApp:
             row = tk.Frame(self.task_container, pady=5)
             row.pack(fill=tk.X, expand=True)
 
+            # Checkbutton with existing done state
+            done_var = tk.BooleanVar(value=task.get('done', False))
+            tk.Checkbutton(row, variable=done_var, command=lambda task_id=task['id'], var=done_var: self.mark_done(task_id, var.get())).pack(side=tk.LEFT)
+
             # Task Name Label
             tk.Label(row, text=task['name'], font=("Arial", 12, "bold"), width=25, anchor="w").pack(side=tk.LEFT)
 
             # Inline Delete Button
-            tk.Button(row, text="Delete", fg="red", command=lambda t=task: self.delete_task(t['id'])).pack(
+            tk.Button(row, text="Delete", fg="red", command=lambda t=task['id']: self.delete_task(t)).pack(
                 side=tk.RIGHT)
 
     def delete_task(self, task_id):
@@ -69,6 +73,15 @@ class TodoApp:
             response.raise_for_status()
         except Exception as e:
             messagebox.showerror("Error", f"Failed to delete task: {e}")
+            return
+        self.refresh_list()
+
+    def mark_done(self, task_id, done):
+        try:
+            response = requests.put(url=f"{BASE_URL}/todos/{task_id}", json={"done": done})
+            response.raise_for_status()
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to update task: {e}")
             return
         self.refresh_list()
 
